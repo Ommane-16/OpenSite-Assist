@@ -1,11 +1,19 @@
-# Decision log
+# Decision records
 
-| ID | Decision | Why | Status | Revisit when |
+All are **Proposed**. Only the team marks a decision Accepted.
+
+| ID | Decision | Why | Cost of it | Revisit when |
 | --- | --- | --- | --- | --- |
-| D1 | Modular monolith, one Postgres | Least to operate; row-level security | Proposed | Vector search is a measured bottleneck |
-| D2 | One pipeline, two policies | No duplicate code | Proposed | - |
-| D3 | Local small embeddings | Size and cost | Proposed | Languages or quality require change |
-| D4 | Hosted open-weight LLM behind adapter | Latency; models get retired | Proposed | Price, privacy or retirement |
-| D5 | Gate on similarity, not RRF | RRF reflects rank only | Proposed | - |
-| D6 | Product query path from Phase 1 | Assumed shop client | Proposed | First client is not a shop |
-| D7 | No reranker or semantic cache at first | Complexity, wrong-answer risk | Proposed | Tests show need |
+| 001 | Modular monolith, one Postgres | Least to operate; RLS | Single failure domain | Triggers in 02 |
+| 002 | One pipeline, two policies | No duplicate code | Policy layer must be tested per mode | - |
+| 003 | Local small embeddings | Size, cost | English-only default | Languages or recall require |
+| 004 | Hosted open-weight LLM behind adapter | Latency, price | External processor, churn | Price, privacy, retirement |
+| 005 | Gate on similarity, not RRF | RRF reflects rank only | Needs calibration | - |
+| 006 | Product query path; table from Phase 1 | Assumed shop | Extra rules to maintain | A1 false |
+| 007 | No reranker or semantic cache yet | Complexity, wrong-answer risk | Some quality and speed | Tests show need |
+| 008 | **New:** Hybrid may use labelled model knowledge | C2 allows it; more useful; no KB dependency | Residual risk of wrong general claims | Hybrid tests fail |
+| 009 | **New:** No full-text index on tenant chunks | GIN unused under RLS; measured speed is adequate | Linear keyword cost | Retrieval p95 over 200 ms. Options: partitioning, or a tenant-checking `SECURITY DEFINER` search function |
+| 010 | **New:** Composite tenant foreign keys | Foreign keys bypass RLS | Wider keys | - |
+| 011 | **New:** Exact vector search per tenant first | Full recall, 9-22 ms measured at 5,000 chunks | Linear | Large tenants; then HNSW with iterative scans |
+| 012 | **New:** Cache only standalone turns | Same words can mean different things mid-conversation | Fewer hits | - |
+| 013 | **New:** Check and release sentence by sentence | Cannot retract streamed text | Later first sentence | Latency spike fails |

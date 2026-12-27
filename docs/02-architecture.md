@@ -1,38 +1,62 @@
-# Architecture
+# Architecture (V2, Proposed)
 
-Modular monolith: API process and worker process, one PostgreSQL with pgvector.
+A modular monolith: one codebase, an API process and a worker process, one PostgreSQL with pgvector.
 
-| Layer | Choice |
+```mermaid
+flowchart LR
+  W[Widget on client site] -->|session token, SSE| P[TLS proxy]
+  S[Client backend] -->|secret key| P
+  O[Operator CLI] --> P
+  P --> A[API process]
+  A --> E[Embedder, in process]
+  A -->|app role, RLS| DB[(PostgreSQL + pgvector)]
+  A --> L[LLM adapter] --> G[Hosted model]
+  R[Worker process] -->|worker role, RLS| DB
+  R -->|egress filter| N[Client websites]
+```
+
+## Components
+| Module | Owns | Must not |
+| --- | --- | --- |
+| `auth` | Keys, session tokens, limits | Trust a tenant ID from a request |
+| `tenants` | Config, deletion | |
+| `ingest` (worker) | Fetch, parse, chunk, embed, publish | Call the LLM |
+| `retrieval` | The only reader of chunks and products | Run without tenant context |
+| `policy` | Routing, gating, mode rules | |
+| `generation` | The only LLM caller; tag parsing; grounding check | Read the database directly |
+| `api` | HTTP, SSE, errors | Hold business rules |
+
+## Chat data flow
+```mermaid
+sequenceDiagram
+  participant V as Widget
+  participant A as API
+  participant D as Database
+  participant M as Model
+  V->>A: question + session token
+  A->>A: authenticate, limit, route
+  A->>A: embed standalone query
+  A->>D: tenant search (vector + keyword)
+  alt gate fails in Strict
+    A-->>V: fallback (no model call)
+  else
+    A->>M: rules, passages, question
+    M-->>A: tag, then sentences
+    A->>A: check each sentence
+    A-->>V: checked sentences, then sources
+  end
+  A->>D: redacted message, usage
+```
+
+## Deployment
+One VM with Docker Compose: `proxy`, `api`, `worker`, `postgres`. Start at 4 vCPU / 8 GB (proposed; see measurements in 11). Give the worker a CPU limit so ingestion cannot starve chat. Nightly off-site encrypted backups plus WAL archiving if the 24 h loss target tightens. Staging is a second small stack. Database has no public port.
+
+The API runs embedding in a thread pool so it does not block streaming. In-process rate-limit counters work only with **one** API process; before adding a second, move counters to Postgres or Redis.
+
+## Scale-out triggers
+| Signal | Action |
 | --- | --- |
-| Backend | Python, FastAPI, server-sent events |
-| Data, vectors, keywords, jobs | PostgreSQL, pgvector 0.8+, full-text search, `SKIP LOCKED` |
-| Embeddings | FastEmbed; bge-small-en-v1.5 (multilingual-e5-small if needed) |
-| LLM | Groq gpt-oss-20b behind an adapter; gpt-oss-120b for Hybrid if needed |
-| Crawl and parse | HTTP client, trafilatura, extruct, pypdf, python-docx |
-| Widget | TypeScript, Shadow DOM |
-| Hosting | Docker Compose on one VM, off-site backups |
-
-Modules: `auth`, `tenants`, `ingest`, `retrieval`, `policy`, `generation`, `api`.
-
-## Data
-`tenants`, `bot_configs`, `api_keys`, `sources`, `documents`, `chunks`, `universal_documents`, `universal_chunks`, `products`, `jobs`, `conversations`, `messages`, `usage_events`.
-
-Chunks carry `tenant_id`, `embedding halfvec(384)`, `embedding_model_version`, nullable `embedding_next`, and a text-search vector. Universal content carries owner, review date and KB version.
-
-## API
-`POST /v1/sessions`, `POST /v1/chat`, `POST /v1/feedback`, `POST|DELETE /v1/sources`, `GET /v1/jobs/{id}`, `GET|PATCH /v1/config`.
-
-## Isolation and security
-- Forced row-level security; app role is not owner or superuser; `SET LOCAL` per transaction.
-- Tenant comes from the key, never the request body.
-- Public keys: origin check, short sessions, rate limits, spend cap, pause switch.
-- Crawler: verified domains, private IP blocking on every redirect, isolated worker.
-- Sanitised output; CSP on our pages; publish the directives client sites need.
-- Redact emails, phone and card numbers before logging.
-- Exact-match cache keyed by tenant, config, KB, universal KB, prompt and model versions.
-
-## Widget
-Loader draws a button; chat UI prefetches on idle (not on data-saver) or loads on click. Loading, offline, rate-limited and retry states; request IDs prevent duplicate retries.
-
-## Scaling rules
-Start with exact vector search filtered by tenant. Add HNSW to the universal KB first, only when measured. Alert on p95 retrieval latency (start at 200 ms).
+| Retrieval p95 over 200 ms | Add CPU; then partition or HNSW for large tenants |
+| CPU contention with ingestion | Move worker to its own VM |
+| Availability promise above 99.5% | Managed Postgres with standby, two API instances |
+| Vector search still the bottleneck | Evaluate a dedicated vector store (new decision record) |

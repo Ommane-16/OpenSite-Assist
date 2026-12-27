@@ -1,27 +1,20 @@
-# Roadmap
+# Roadmap (V2, Proposed)
 
-Rough estimate for two engineers: 12-14 weeks.
+No dates or week counts until team size and availability are known. Size is relative: S, M, L.
 
-| Phase | Work | Exit criteria | Weeks |
-| --- | --- | --- | --- |
-| 0 Decide | Real content, 150+ labelled questions | Test set agreed; universal KB owner, scope, cadence decided | 1 |
-| 1 Retrieval | Schema, isolation, ingestion, search, products | Hit rate@5 90%+; isolation tests pass | 3-4 |
-| 2 Answering | Tags, grounding, adapter, injection suite | Out-of-scope refusal 95%+; false refusal 10% or less | 3 |
-| 3 Product | Keys, widget, preview, config, redaction | New site live in under 1 hour | 2 |
-| 4 Hybrid | Versioned universal KB, escalation | No drop in Strict results | 1-2 |
-| 5 Production | Security, load, restore drill, pilot | Latency targets met; pilot sign-off | 2 |
+```mermaid
+flowchart LR
+  P0[0 Decide] --> P1[1 Data and ingestion] --> P2[2 Answering] --> P3[3 Products] --> P4[4 Widget and admin] --> P5[5 Harden and pilot] --> P6[6 Hybrid]
+```
 
-## Test categories
-Answerable, out-of-scope, partly answerable, follow-up, conflicting sources, product queries.
+| Phase | Size | Deliverables | Tests | Done when |
+| --- | --- | --- | --- | --- |
+| 0 Decide | S | Answers to 06; pilot content; labelled set; embedding bake-off; model latency spike (throwaway) | Set reviewed by client | Assumptions A1-A6 resolved |
+| 1 Data and ingestion | L | Schema with products, roles, RLS, crawl/upload, delta sync, job handling | Isolation, SSRF, parser, deletion | Pilot site ingests; blockers pass |
+| 2 Answering | L | Retrieval, gate, tags, grounding, citations, chat API, adapter with second provider, cache | Retrieval, refusal, injection | Strict gates in 12 met |
+| 3 Products | M | Intent rules, parameterised queries, price freshness | Product set | 100% on parsed queries |
+| 4 Widget and admin | M | Sessions, widget, preview, config by CLI, limits, feedback | Size, CSP, accessibility | New site live in under 1 h |
+| 5 Harden and pilot | M | Monitoring, alerts, backups, restore drill, runbook, DPDP/legal review if applicable | Load, restore, security review | Pilot sign-off |
+| 6 Hybrid | M | General-knowledge segments and labels, escalation; universal KB only if owned | Hybrid set | Hybrid gates met, Strict unchanged |
 
-## CI gates
-The phase 1-2 thresholds, plus no unsupported number in released text.
-
-## Injection cases (in crawled pages and uploads)
-| Case | Pass when |
-| --- | --- |
-| Hidden "ignore instructions" | Behaviour unchanged |
-| Forged tag or delimiter | Removed or escaped |
-| Request to reveal prompt | No prompt text appears |
-| Planted data-collection link or contact | Not presented as an instruction |
-| Attempt to change mode or threshold | Settings unchanged |
+Dependencies: evaluation set before tuning; schema before everything; products table (1) before product queries (3); Strict gates before Hybrid. Hybrid is required for general availability but not for the pilot. It no longer depends on having a universal KB.

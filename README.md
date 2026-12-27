@@ -15,6 +15,13 @@ Multi-tenant, embeddable chatbot with two modes: **Strict Site** (tenant content
 | [Decisions](docs/decisions/README.md) | Decision log |
 | [Research](docs/research/notes.md) | Findings and sources |
 | [Ideas](docs/ideas/backlog.md) | Unvetted ideas |
+| [Technology](docs/07-technology.md) | Alternatives and trade-offs |
+| [Security](docs/08-security.md) | Isolation and threats |
+| [Data and API](docs/09-data-and-api.md) | Schema and contracts |
+| [Ingestion](docs/10-ingestion.md) | Crawl, index, recovery |
+| [Performance and cost](docs/11-performance-and-cost.md) | Measured, targets, estimates |
+| [Testing](docs/12-testing.md) | Datasets and acceptance gates |
+| [V2 changes](CHANGES-v2.md) | What changed and why |
 
 ## How we work
 - These files are the source of truth from now on; the earlier blueprint document is a snapshot.
