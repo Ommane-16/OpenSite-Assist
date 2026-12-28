@@ -2,6 +2,8 @@
 
 No dates or week counts until team size and availability are known. Size is relative: S, M, L.
 
+**Proposed change:** split phase 1 into **1a Platform foundation** ([plan](phases/phase-1-platform-foundation.md)) and **1b Ingestion**. Phase 0 runs alongside 1a and must finish before 1b.
+
 ```mermaid
 flowchart LR
   P0[0 Decide] --> P1[1 Data and ingestion] --> P2[2 Answering] --> P3[3 Products] --> P4[4 Widget and admin] --> P5[5 Harden and pilot] --> P6[6 Hybrid]

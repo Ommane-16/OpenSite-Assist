@@ -2,9 +2,9 @@
 
 ## Tenant isolation in the database
 - Roles: `migrator` (owns tables), `app` and `worker` (not owner, not superuser, no `BYPASSRLS`). RLS is forced.
-- Each transaction runs `SET LOCAL app.tenant`. A missing setting returns no rows.
+- Each transaction runs `set_config('app.tenant', $1, true)` (`SET LOCAL` cannot take a parameter). Policies compare with `nullif(current_setting('app.tenant', true), '')::uuid`: after a transaction the setting reads as an empty string, and a plain cast then raises an error.
 - **Composite foreign keys** `(tenant_id, parent_id)` on every child table. Foreign-key checks bypass RLS; we reproduced a tenant inserting a row that pointed at another tenant's document.
-- Lookups that happen before the tenant is known (API key) and job claiming use two narrow `SECURITY DEFINER` functions with a fixed `search_path`.
+- Lookups that happen before the tenant is known (API key) and job claiming use two narrow `SECURITY DEFINER` functions with a fixed `search_path`. They are owned by a `NOLOGIN` role with its own read policy, not by the table owner: under forced RLS an owner-run function sees no rows.
 - Universal tables have no tenant column; `app` may only read them.
 - **Full-text and RLS:** `@@` is not leakproof, so under RLS Postgres does not use the GIN index. We filter tenant rows by B-tree and scan them. Do not mark the function leakproof. Revisit if tenants grow large.
 

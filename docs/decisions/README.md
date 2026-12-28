@@ -17,3 +17,4 @@ All are **Proposed**. Only the team marks a decision Accepted.
 | 011 | **New:** Exact vector search per tenant first | Full recall, 9-22 ms measured at 5,000 chunks | Linear | Large tenants; then HNSW with iterative scans |
 | 012 | **New:** Cache only standalone turns | Same words can mean different things mid-conversation | Fewer hits | - |
 | 013 | **New:** Check and release sentence by sentence | Cannot retract streamed text | Later first sentence | Latency spike fails |
+| 014 | Plain SQL migrations with a small runner | Roles, policies and functions are raw SQL anyway | We maintain the runner | Schema changes become hard to manage (then Alembic) |
