@@ -14,7 +14,7 @@ flowchart LR
 | 0 Decide | S | Answers to 06; pilot content; labelled set; embedding bake-off; model latency spike (throwaway) | Set reviewed by client | Assumptions A1-A6 resolved |
 | 1 Data and ingestion | L | Schema with products, roles, RLS, crawl/upload, delta sync, job handling | Isolation, SSRF, parser, deletion | Pilot site ingests; blockers pass |
 | 2 Answering | L | Retrieval, gate, tags, grounding, citations, chat API, adapter with second provider, cache | Retrieval, refusal, injection | Strict gates in 12 met |
-| 3 Products | M | Intent rules, parameterised queries, price freshness | Product set | 100% on parsed queries |
+| 3 Products (only if pilot is a shop) | M | Intent rules, filter/sort queries, price freshness | Product set | 100% on parsed queries |
 | 4 Widget and admin | M | Sessions, widget, preview, config by CLI, limits, feedback | Size, CSP, accessibility | New site live in under 1 h |
 | 5 Harden and pilot | M | Monitoring, alerts, backups, restore drill, runbook, DPDP/legal review if applicable | Load, restore, security review | Pilot sign-off |
 | 6 Hybrid | M | General-knowledge segments and labels, escalation; universal KB only if owned | Hybrid set | Hybrid gates met, Strict unchanged |

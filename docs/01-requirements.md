@@ -1,5 +1,7 @@
 # Requirements (V2, Proposed)
 
+Labels used across these documents: **Confirmed** (stated by the owner), **Assumed** (unverified), **Proposed** (decision awaiting approval), **Measured** (run here), **Calculated** (from stated inputs), **Target** (not yet tested).
+
 ## Confirmed (stated by the project owner)
 | ID | Requirement |
 | --- | --- |
@@ -10,13 +12,17 @@
 | C5 | PostgreSQL + pgvector monolith with row-level security (RLS) |
 | C6 | Widget under 5 KB loader / 25 KB chat UI, gzipped; model first token under 1.5 s |
 | C7 | Refusal tags, partial-match escalation, versioned universal KB, delta sync, PII redaction, CSP, CI evaluation gates |
+| C8 | Lightweight and low-cost |
+| C9 | Keep a product-query path from early on (that the first client is a shop is only *likely*: see A1) |
+
+**Conflict to settle:** the first brief asked for a free, open-source toolchain with zero-cost inference. Proposed reading: open-source software, self-run embeddings and database, paid low-cost inference. Free tiers cannot carry clients.
 
 ## Assumed (confirm before Phase 0 ends)
 | ID | Assumption | If wrong |
 | --- | --- | --- |
 | A1 | First client is one online shop | Product path moves later |
 | A2 | English only at launch | Different embedding model and test set |
-| A3 | Up to 100 tenants, 5,000 chunks each, peak 10 questions/s | Resize; consider HNSW or a second server |
+| A3 | Up to 100 tenants, 5,000 chunks each, peak 1 model-answered question/s (lowered from 10; see 11) | Higher provider limits or a second provider |
 | A4 | Paid LLM inference is acceptable | Conflicts with the first "free stack" proposal; a free tier cannot carry clients |
 | A5 | Visitors are anonymous; no order or account lookups | Needs end-user authentication and tools |
 | A6 | Public content only, no per-user document permissions | Needs a permission model in retrieval |
@@ -34,7 +40,7 @@ Not targeted: internal document search with per-user permissions, transactional 
 | F1 | Ingest sitemap/URL, PDF, DOCX, Markdown, text | Per-item status visible; failures do not replace good content |
 | F2 | Re-sync changes and deletions | Changed page searchable after the next run; deleted page gone |
 | F3 | Answer in Strict or Hybrid mode with sources | See 12-testing.md |
-| F4 | Filter, sort, compare products | Numbers match the products table |
+| F4 | Filter and sort products (only if A1 holds); side-by-side comparison later | Numbers match the products table |
 | F5 | Follow-up questions within a session | Follow-up test set passes |
 | F6 | Configure mode, fallback, partial behaviour, theme | Takes effect without redeploy |
 | F7 | Feedback, unanswered list, usage per tenant | Visible to operator |

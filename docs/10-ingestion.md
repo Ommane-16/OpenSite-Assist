@@ -36,3 +36,9 @@ flowchart LR
 - **Chunking change:** build a new `generation` per source; switch when complete and evaluated.
 - **Embedding change:** add `embedding_next`, dual-write, backfill, evaluate, switch by flag, drop the old column later.
 - **Universal KB:** publish numbered versions; rollback repoints. Needs a named owner before any universal content is loaded.
+
+## Fetch rules
+- `robots.txt` unreachable with a server error: do not crawl (RFC 9309). A page newly disallowed is removed.
+- Reject redirects that leave verified hosts. Each subdomain is verified separately; recheck verification periodically.
+- Verification by DNS record, file, or meta tag (hosted shops often cannot add files).
+- Cap response size, decompressed size and time.

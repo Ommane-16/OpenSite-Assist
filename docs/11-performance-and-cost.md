@@ -28,15 +28,23 @@ Reading: one core handles the assumed 10 questions/s with little headroom, and q
 | Load | 10 questions/s for 10 min, errors under 1% |
 
 ## Calculated estimates
-Assumes 4 model-answered questions per conversation. Groq list prices per million tokens: 20b $0.075 in / $0.30 out; 120b $0.15 / $0.60.
+Assumes 4 model-answered questions per conversation. Groq list prices per million tokens, from its models page as retrieved 27 Dec 2026: 20b $0.17 in / $0.36 out; 120b $0.33 / $0.71. (V2 used $0.075/$0.30 and $0.15/$0.60.)
 
 | Per 1,000 conversations | Cost |
 | --- | --- |
-| Strict, 20b, 2,500 in + 400 out per question | $1.23 |
-| Same with 300 extra reasoning tokens | $1.59 |
-| Extra if 20% escalate to 120b (4,000 in + 600 out) | about $0.77 |
+| Strict, 20b, 2,500 in + 400 out per question | $2.28 |
+| Same with 300 extra reasoning tokens | $2.71 |
+| Extra if 20% escalate to 120b (4,000 in + 600 out) | $1.40 |
 
-Hosting, retries and abuse are extra. Vectors for 500,000 chunks: 388 MB, doubled during a model migration; plan 2-5 GB for the whole database plus backups. Free-tier limits (third-party listing) allow about 69 such questions a day for all tenants.
+Hosting, retries and abuse are extra. Vectors for 500,000 chunks: 388 MB, doubled during a model migration; plan 2-5 GB plus backups.
+
+## Provider limits
+| Plan (gpt-oss-20b) | Published limit | Meaning at about 2,900 tokens per question |
+| --- | --- | --- |
+| Free | 10 req/min, 100/day, 8K tokens/min, 200K/day | about 69 questions/day, all tenants |
+| Developer | 1K req/min, 250K tokens/min | about **1.4 questions/s** |
+
+The rate-limit page labels its 10/100 table "Developer", but the models page gives the Developer figures above; we read the former as the free table. **Confirm on the account's limits page.** Ten questions per second is not available on these limits, so the peak assumption is now 1/s. The 10/s retrieval load test stays as headroom, with a stubbed model.
 
 ## Proposed per-tenant limits
 30 chat requests/min (10 per visitor), 2,000 questions/day, daily spend cap $2, 5,000 chunks, 500 pages per crawl, 10 MB per file. Adjust from real usage.

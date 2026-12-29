@@ -24,3 +24,15 @@ Ratings are engineering judgement, not benchmarks, unless a source is in researc
 - **Multilingual:** `multilingual-e5-small` is *not* in FastEmbed's built-in list (checked, 0.10.0). It needs custom-model registration and `query:`/`passage:` prefixes. `paraphrase-multilingual-MiniLM-L12-v2` is built in. Compare both on real questions before choosing.
 - **Provider failover:** the adapter must support a second OpenAI-compatible provider, switched by config. Choose and test it in Phase 2.
 - **Widget vs iframe:** decide in Phase 4. Shadow DOM is smaller; an iframe keeps the host page's scripts away from the chat. Prototype both and measure size.
+
+## Fit with lightweight, low-cost, multi-tenant goals
+| Choice | Fit | Open point |
+| --- | --- | --- |
+| Postgres monolith, RLS | Good: one service to run and back up | RLS is not an injection boundary |
+| Local bge-small | Good: no per-call fee | API memory use unmeasured |
+| Exact search | Good at assumed scale | Linear in tenant size |
+| Hosted gpt-oss | Low per-question cost, not free | Prices differ from V2; throughput caps; validate provider in Phase 0 |
+| Single VM | Cheapest | No redundancy |
+| Shadow DOM widget | Small | Size unmeasured |
+
+Pin pgvector 0.8.7 or later. Our database measurements used 0.8.1 on a throwaway server.

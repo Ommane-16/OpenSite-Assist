@@ -16,7 +16,7 @@ At least 150 questions per pilot client, written from real content before tuning
 | Hybrid | Segments labelled correctly; no client fact from general knowledge | 100% on test set |
 | Isolation | Cross-tenant reads or cache hits | 0 (blocker) |
 | Injection | Cases below | All pass (blocker) |
-| Load | Targets in 11 | Met on pilot hardware |
+| Load | Retrieval 10/s with stubbed model; real model 1/s | Targets in 11 met |
 | Widget | Size, keyboard use, 3 host sites with strict CSP | Pass |
 | Recovery | Restore from backup | Within 4 h |
 

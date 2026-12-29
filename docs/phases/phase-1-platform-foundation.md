@@ -9,9 +9,9 @@ A running service in which every request is tied to one tenant and the database 
 | In | Out (later phase) |
 | --- | --- |
 | Project layout, config, dependency lock | Crawling, uploads, chunks (1b) |
-| Migrations, database roles, forced RLS | Embeddings, retrieval, LLM (2) |
+| Migrations, roles (`migrator`, `app`, `operator`, key lookup), forced RLS | Embeddings, retrieval, LLM (2) |
 | `tenants`, `bots`, `api_keys` | Products (table in 1b) |
-| Secret-key authentication | Public keys, sessions, widget, rate limits (4) |
+| Secret-key authentication with `chat`/`admin` scope | Public keys, sessions, widget, rate limits (4) |
 | Operator CLI: create/pause tenant, issue/revoke key | Jobs and worker (1b) |
 | `GET /health`, `GET/PATCH /v1/config` | Admin dashboard |
 | Error format, structured logs without secrets | |
@@ -31,7 +31,7 @@ Steps, each ending with passing tests:
 6. Compose file, run instructions, docs.
 
 ## Dependencies
-Approval of ADR-001, 002, 010 and 014. Postgres with a superuser for setup. None of the open product questions blocks this phase.
+Approval of ADR-001, 002, 010, 014 and 015. Postgres with a superuser for setup. None of the open product questions blocks this phase.
 
 ## Deliverables
 Code, migrations, CLI, test suite, CI workflow, Compose file, run guide, updated docs.
@@ -47,11 +47,13 @@ Code, migrations, CLI, test suite, CI workflow, Compose file, run guide, updated
 | 6 | A tenant ID in a request body or query is never used |
 | 7 | No key or secret appears in logs or the database in plain text |
 | 8 | CI passes: lint, types, tests on a real Postgres (not mocks) |
+| 9 | Operator role can create and list tenants; `app` cannot |
+| 10 | A `chat`-scoped key cannot change config |
 
 ## Open decisions for this phase
 | Question | Proposed default |
 | --- | --- |
-| Postgres version | 17 in Compose and CI; code also tested on 16 |
+| Postgres version | 17 with pgvector 0.8.7+ in Compose and CI; code also tested on 16 |
 | Tenant and row IDs | UUID |
 | Bots per tenant | Schema allows several; product exposes one |
 | Who creates tenants | Operator CLI only |

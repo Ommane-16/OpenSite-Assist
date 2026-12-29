@@ -21,7 +21,7 @@ Every tenant table has `tenant_id`, `created_at`, and composite keys as in 08.
 | --- | --- |
 | `tenants` | id, name, status (active, paused, deleting), daily_spend_cap |
 | `bots` | mode, general_knowledge, partial_behaviour, fallback_text, contact_text, thresholds, theme, config_version |
-| `api_keys` | type, prefix, hash, allowed_origins, revoked_at |
+| `api_keys` | bot_id, type, scope (chat, admin), prefix, hash, allowed_origins, revoked_at |
 | `sources` | type, url or file, verified_at, schedule, generation, kb_version |
 | `documents` | source_id, url, title, content_hash, updated_at, last_seen_at, missed_runs |
 | `chunks` | document_id, ordinal, heading_path, text, tsv, embedding halfvec(384), embedding_model_version, embedding_next |
@@ -29,6 +29,7 @@ Every tenant table has `tenant_id`, `created_at`, and composite keys as in 08.
 | `jobs` | type, state, attempts, lease_until, error |
 | `conversations` / `messages` | session_id, expires_at / role, redacted text, tag, mode_path, sources, scores |
 | `feedback` | message_id, rating, comment |
+| (messages) | also request_id, unique per tenant and conversation |
 | `usage_events` | tokens in/out/reasoning, latency by stage, outcome, cost |
 | `universal_documents` / `universal_chunks` | owner, review_by, kb_version |
 
@@ -58,3 +59,10 @@ event: sources data: [{"title":"Shipping","url":"https://..."}]
 event: done    data: {"outcome":"ok"}
 ```
 Outcomes: `ok`, `partial`, `not_found`, `stopped_by_check`, `error`. Errors are `{"error":{"code","message","retry_after"}}` with 400, 401, 403, 409 (duplicate in flight), 429, 503. History comes from the server session, never from the client. A repeated `request_id` returns the stored result. Breaking changes need `/v2`.
+
+### Contract details
+- `POST /chat` with a secret key takes `bot_id`; it may be omitted when the tenant has one bot.
+- Secret keys carry a scope: `chat` cannot call source, config, usage or deletion endpoints.
+- `POST /sources` takes `{"type":"sitemap"|"url","url":"..."}` or a multipart file; returns `202 {"source_id","job_id"}`.
+- The stream may end with `event: error`. The widget reads it with `fetch` (`EventSource` cannot POST); the API sends CORS headers only for the bot's allowed origins.
+- `GET /health` needs no authentication and reveals no tenant data.

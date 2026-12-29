@@ -22,6 +22,7 @@ Multi-tenant, embeddable chatbot with two modes: **Strict Site** (tenant content
 | [Performance and cost](docs/11-performance-and-cost.md) | Measured, targets, estimates |
 | [Testing](docs/12-testing.md) | Datasets and acceptance gates |
 | [V2 changes](CHANGES-v2.md) | What changed and why |
+| [Approval review](docs/approval-review.md) | What is ready to approve |
 | [Phase 1 plan](docs/phases/phase-1-platform-foundation.md) | Platform foundation |
 
 ## How we work

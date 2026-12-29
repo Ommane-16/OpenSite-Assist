@@ -18,3 +18,12 @@ All are **Proposed**. Only the team marks a decision Accepted.
 | 012 | **New:** Cache only standalone turns | Same words can mean different things mid-conversation | Fewer hits | - |
 | 013 | **New:** Check and release sentence by sentence | Cannot retract streamed text | Later first sentence | Latency spike fails |
 | 014 | Plain SQL migrations with a small runner | Roles, policies and functions are raw SQL anyway | We maintain the runner | Schema changes become hard to manage (then Alembic) |
+
+| 015 | Separate operator and backup roles | Forced RLS binds the owner | Two more roles to manage | - |
+
+## Approval status
+| Status | ADRs |
+| --- | --- |
+| Ready for approval | 001, 002, 005, 007, 009, 010, 012, 014, 015 |
+| Ready with a condition | 003 (English only) · 006 (product queries built only if the pilot is a shop; no comparison view in the pilot) · 008 (owner approves; client-specific rule in 03) · 011 (retest on real data) |
+| Needs investigation | 004 (provider, price, limits; the adapter itself is fine) · 013 (latency spike) |

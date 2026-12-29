@@ -11,7 +11,11 @@
 - [ ] Team size, skills, target date?
 - [ ] Which privacy laws apply?
 
+## Recommended answers (not yet approved)
+Shop: confirm before 1b. Language: English. Hybrid general knowledge: on, with the client-specific rule. Universal KB: not in the first Hybrid release. Inference: paid. Retention: 30 days.
+
 ## Unresolved technical points
+Developer-plan limits and data region on our own account; a second provider;
 Gate thresholds; embedding model; Shadow DOM or iframe; second LLM provider; whether tags are reliable enough for `PARTIAL`.
 
 ## Risks
@@ -21,6 +25,7 @@ Gate thresholds; embedding model; Shadow DOM or iframe; second LLM provider; whe
 | Model misreports `PARTIAL` | High | Medium | Measure; caveat default |
 | Provider retires a model or changes limits | High | Medium | Adapter, second provider, regression set |
 | Poor or JavaScript-only client content | Medium | High | Ingestion report; browser opt-in |
+| Provider price or limit changes again | High | Medium | Recheck before Phase 2; spend caps |
 | Wrong price shown (stale or misattributed) | Medium | High | Code-formatted prices, sync date, connectors later |
 | Cross-tenant leak | Low | Severe | Controls in 08, blocking tests |
 | Single server outage | Medium | Medium | Backups, restore drill, honest availability |
