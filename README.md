@@ -2,7 +2,7 @@
 
 Multi-tenant, embeddable chatbot with two modes: **Strict Site** (tenant content only) and **Hybrid / Universal** (tenant content plus a shared knowledge base).
 
-**Status: planning. No application code yet.**
+**Status: Phase 1a, step 1 of 6 done (service skeleton and health check).**
 
 | Document | Contents |
 | --- | --- |
@@ -24,6 +24,23 @@ Multi-tenant, embeddable chatbot with two modes: **Strict Site** (tenant content
 | [V2 changes](CHANGES-v2.md) | What changed and why |
 | [Approval review](docs/approval-review.md) | What is ready to approve |
 | [Phase 1 plan](docs/phases/phase-1-platform-foundation.md) | Platform foundation |
+
+## Run locally
+Needs [uv](https://docs.astral.sh/uv/) and Python 3.12.
+
+```sh
+uv sync --locked
+uv run uvicorn app.main:create_app --factory --reload   # GET http://127.0.0.1:8000/health
+```
+
+Checks: `uv run ruff check .`, `uv run ruff format --check .`, `uv run pyright`, `uv run pytest`.
+
+| Variable | Values | Default |
+| --- | --- | --- |
+| `APP_ENV` | `development`, `test`, `production` | `development` |
+| `APP_LOG_LEVEL` | `DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL` | `INFO` |
+
+Set them in the shell; `.env` files are not loaded.
 
 ## How we work
 - These files are the source of truth from now on; the earlier blueprint document is a snapshot.
