@@ -12,7 +12,7 @@ Setup: 1 vCPU, 3 GB, Postgres 16.16, pgvector 0.8.1, 500,000 synthetic rows in 1
 | `halfvec(384)` value | 776 bytes |
 | Table / indexes | 1.5 GB / 187 MB |
 
-Reading: one core handles the assumed 10 questions/s with little headroom, and queues badly under bursts. Start with 4 vCPU and load-test. A much larger tenant costs proportionally more per query.
+Reading: one core handles 10 retrievals/s with little headroom, and queues badly under bursts. Start with 4 vCPU and load-test. A much larger tenant costs proportionally more per query.
 
 ## Targets (p95, unmeasured)
 | Measure | Target |
@@ -25,7 +25,7 @@ Reading: one core handles the assumed 10 questions/s with little headroom, and q
 | Complete answer, site / escalated | 5 s / 8 s |
 | Widget loader / chat UI, gzipped | 5 KB / 25 KB (fail CI above) |
 | Ingestion on the pilot VM | at least 20 chunks/s; 500-page site under 10 min at 2 req/s |
-| Load | 10 questions/s for 10 min, errors under 1% |
+| Load | Retrieval 10/s (stubbed model) and real model 1/s for 10 min, errors under 1% |
 
 ## Calculated estimates
 Assumes 4 model-answered questions per conversation. Groq list prices per million tokens, from its models page as retrieved 27 Dec 2026: 20b $0.17 in / $0.36 out; 120b $0.33 / $0.71. (V2 used $0.075/$0.30 and $0.15/$0.60.)
