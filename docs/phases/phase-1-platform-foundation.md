@@ -1,6 +1,6 @@
 # Phase 1: Platform foundation (roadmap 1a)
 
-Status: **plan awaiting approval.** No code yet.
+Status: **in progress**, see [progress](../../PROJECT_PROGRESS.md).
 
 ## Objective
 A running service in which every request is tied to one tenant and the database enforces that boundary.
@@ -31,7 +31,7 @@ Steps, each ending with passing tests:
 6. Compose file, run instructions, docs.
 
 ## Dependencies
-Approval of ADR-001, 002, 010, 014 and 015. Postgres with a superuser for setup. None of the open product questions blocks this phase.
+Approval of ADR-001, 002, 010, 014 and 015 (given 30 December 2026; backup role deferred to Phase 5). Postgres with a superuser for setup. None of the open product questions blocks this phase.
 
 ## Deliverables
 Code, migrations, CLI, test suite, CI workflow, Compose file, run guide, updated docs.

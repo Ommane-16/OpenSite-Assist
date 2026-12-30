@@ -45,3 +45,8 @@ Provider price and limit changes; prompt injection; wrong or stale prices; model
 
 ## Limits of this review
 Database behaviour was tested on Postgres 16.16 with pgvector 0.8.1 and synthetic data, not the proposed 17 and 0.8.7. Provider figures come from documentation, not our account. No model quality, latency or widget size has been measured. The reviewer also wrote V2, so a second human reviewer is advisable, especially for section 08.
+
+## Approvals recorded after this review
+30 December 2026: the project owner accepted ADR-001, 002, 010, 014 and 015.
+
+Implementation deferral, not a change to ADR-015: the backup role and its credentials are created in Phase 5, with backups. No `BYPASSRLS` login exists before then.

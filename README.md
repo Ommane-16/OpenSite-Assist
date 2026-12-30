@@ -2,7 +2,7 @@
 
 Multi-tenant, embeddable chatbot with two modes: **Strict Site** (tenant content only) and **Hybrid / Universal** (tenant content plus a shared knowledge base).
 
-**Status: Phase 1a, step 1 of 6 done (service skeleton and health check).**
+**Status: Phase 1a, steps 1 and 2 of 6 done (service skeleton, database schema and isolation).**
 
 | Document | Contents |
 | --- | --- |
@@ -41,6 +41,23 @@ Checks: `uv run ruff check .`, `uv run ruff format --check .`, `uv run pyright`,
 | `APP_LOG_LEVEL` | `DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL` | `INFO` |
 
 Set them in the shell; `.env` files are not loaded.
+
+## Database
+Needs PostgreSQL 17. Create an empty database, then run once as a superuser:
+
+```sh
+psql "postgresql://postgres@localhost/opensite" -v ON_ERROR_STOP=1 -f setup/bootstrap.sql
+```
+
+In `psql`, set passwords with `\password migrator`, `\password app` and `\password operator`. Then migrate from the repository root:
+
+```sh
+APP_MIGRATION_DATABASE_URL=postgresql://migrator@localhost/opensite uv run python -m app.db.migrate
+```
+
+Supply the password through `PGPASSWORD` or a `.pgpass` file.
+
+Database tests need `TEST_DATABASE_URL`, a superuser connection to a **throwaway** server (they create roles and databases). Without it they are skipped, except in CI.
 
 ## How we work
 - These files are the source of truth from now on; the earlier blueprint document is a snapshot.

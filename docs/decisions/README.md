@@ -1,6 +1,6 @@
 # Decision records
 
-All are **Proposed**. Only the team marks a decision Accepted.
+ADR-001, 002, 010, 014 and 015 are **Accepted** (project owner, 30 December 2026). All others are **Proposed**. Only the team marks a decision Accepted.
 
 | ID | Decision | Why | Cost of it | Revisit when |
 | --- | --- | --- | --- | --- |
@@ -23,6 +23,7 @@ All are **Proposed**. Only the team marks a decision Accepted.
 ## Approval status
 | Status | ADRs |
 | --- | --- |
-| Ready for approval | 001, 002, 005, 007, 009, 010, 012, 014, 015 |
+| Accepted, 30 December 2026 | 001, 002, 010, 014, 015 (backup role built in Phase 5) |
+| Ready for approval | 005, 007, 009, 012 |
 | Ready with a condition | 003 (English only) · 006 (product queries built only if the pilot is a shop; no comparison view in the pilot) · 008 (owner approves; client-specific rule in 03) · 011 (retest on real data) |
 | Needs investigation | 004 (provider, price, limits; the adapter itself is fine) · 013 (latency spike) |
