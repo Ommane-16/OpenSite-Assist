@@ -2,7 +2,7 @@
 
 Multi-tenant, embeddable chatbot with two modes: **Strict Site** (tenant content only) and **Hybrid / Universal** (tenant content plus a shared knowledge base).
 
-**Status: Phase 1a, steps 1 and 2 of 6 done (service skeleton, database schema and isolation).**
+**Status: Phase 1a, steps 1 to 3 of 6 done (service skeleton, database isolation, tenant context).**
 
 | Document | Contents |
 | --- | --- |
@@ -39,6 +39,8 @@ Checks: `uv run ruff check .`, `uv run ruff format --check .`, `uv run pyright`,
 | --- | --- | --- |
 | `APP_ENV` | `development`, `test`, `production` | `development` |
 | `APP_LOG_LEVEL` | `DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL` | `INFO` |
+| `APP_DATABASE_URL` | connection string for the `app` role | unset: no database pool |
+| `APP_DATABASE_POOL_MAX_SIZE` | 1 to 100 | `10` |
 
 Set them in the shell; `.env` files are not loaded.
 
@@ -57,7 +59,7 @@ APP_MIGRATION_DATABASE_URL=postgresql://migrator@localhost/opensite uv run pytho
 
 Supply the password through `PGPASSWORD` or a `.pgpass` file.
 
-Database tests need `TEST_DATABASE_URL`, a superuser connection to a **throwaway** server (they create roles and databases). Without it they are skipped, except in CI.
+Database tests need `TEST_DATABASE_URL`, a superuser connection to a **throwaway** server (they create roles and databases) that lets `app`, `operator` and `migrator` log in without a password (`trust`). Without it they are skipped, except in CI.
 
 ## How we work
 - These files are the source of truth from now on; the earlier blueprint document is a snapshot.
