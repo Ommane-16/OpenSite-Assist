@@ -2,7 +2,7 @@
 
 Multi-tenant, embeddable chatbot with two modes: **Strict Site** (tenant content only) and **Hybrid / Universal** (tenant content plus a shared knowledge base).
 
-**Status: Phase 1a, steps 1 to 3 of 6 done (service skeleton, database isolation, tenant context).**
+**Status: Phase 1a, steps 1 to 4 of 6 done (service skeleton, database isolation, tenant context, API keys and operator CLI).**
 
 | Document | Contents |
 | --- | --- |
@@ -60,6 +60,21 @@ APP_MIGRATION_DATABASE_URL=postgresql://migrator@localhost/opensite uv run pytho
 Supply the password through `PGPASSWORD` or a `.pgpass` file.
 
 Database tests need `TEST_DATABASE_URL`, a superuser connection to a **throwaway** server (they create roles and databases) that lets `app`, `operator` and `migrator` log in without a password (`trust`). Without it they are skipped, except in CI.
+
+## Operator CLI
+Set `APP_OPERATOR_DATABASE_URL` to a connection string for the `operator` role.
+
+```sh
+uv run opensite-admin tenant create "Acme"        # also: tenant list, tenant pause <id>
+uv run opensite-admin bot create --tenant <id>    # also: bot list --tenant <id>
+uv run opensite-admin key create --tenant <id> --scope admin   # or chat; optional --bot <id>
+uv run opensite-admin key list --tenant <id>
+uv run opensite-admin key revoke <key-id>
+```
+
+A key is shown once. To rotate, create a new one, switch to it, then revoke the old one.
+
+Upgrading an existing database: run `setup/bootstrap.sql` again before migrating.
 
 ## How we work
 - These files are the source of truth from now on; the earlier blueprint document is a snapshot.

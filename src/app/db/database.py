@@ -1,7 +1,8 @@
 """The only way application code reaches the database.
 
-Every query runs inside `Database.tenant()`: one transaction with `app.tenant` set,
-which row-level security reads. The pool itself is private on purpose.
+Every tenant query runs inside `Database.tenant()`: one transaction with `app.tenant`
+set, which row-level security reads. The one exception is the API key lookup, which
+happens before the tenant is known. The pool itself is private on purpose.
 """
 
 from collections.abc import Generator
@@ -65,6 +66,20 @@ class Database:
 
     def close(self) -> None:
         self.__pool.close()
+
+    def lookup_api_key(
+        self, prefix: str, digest: bytes
+    ) -> tuple[UUID, UUID | None, str, str] | None:
+        """Call the narrow SECURITY DEFINER function. Use `app.auth.keys.authenticate`."""
+        try:
+            with self.__pool.connection() as conn:
+                return conn.execute(
+                    "SELECT tenant_id, bot_id, scope, tenant_status "
+                    "FROM public.lookup_api_key(%s, %s)",
+                    [prefix, digest],
+                ).fetchone()
+        except PoolTimeout:
+            raise DatabaseError("No database connection available") from None
 
     @contextmanager
     def tenant(self, tenant_id: UUID) -> Generator[TenantConnection]:

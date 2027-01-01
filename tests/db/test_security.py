@@ -25,11 +25,13 @@ def test_roles_are_unprivileged(connect: Connect) -> None:
     ).fetchall()
     assert sorted(rows) == sorted((role, role != "key_lookup", False) for role in ROLES)
     memberships = conn.execute(
-        "SELECT 1 FROM pg_auth_members m JOIN pg_roles r ON r.oid = m.member "
-        "WHERE r.rolname = ANY(%s)",
+        "SELECT r.rolname, g.rolname, m.inherit_option, m.set_option, m.admin_option "
+        "FROM pg_auth_members m JOIN pg_roles r ON r.oid = m.member "
+        "JOIN pg_roles g ON g.oid = m.roleid WHERE r.rolname = ANY(%s)",
         [ROLES],
     ).fetchall()
-    assert memberships == []
+    # Only to hand over function ownership: no inherited rights, no granting onwards.
+    assert memberships == [("migrator", "key_lookup", False, True, False)]
 
 
 def test_every_table_is_owned_by_migrator_with_forced_rls(connect: Connect) -> None:

@@ -8,7 +8,7 @@ Objective, architecture and decisions: see [README](README.md), [architecture](d
 - [x] 1. Skeleton, config, health check, CI (CI not yet run on GitHub)
 - [x] 2. Migrations, roles, tables, policies, composite keys (tested on Postgres 17.12)
 - [x] 3. Tenant context (`app.db.Database.tenant()`, synchronous pool)
-- [ ] 4. Keys, lookup function, CLI
+- [x] 4. Secret keys, lookup function, operator CLI
 - [ ] 5. Config endpoint, errors, logging
 - [ ] 6. Compose file, run instructions, docs
 
@@ -19,13 +19,13 @@ Objective, architecture and decisions: see [README](README.md), [architecture](d
 
 ## Carried into later steps
 - All queries go through `Database.tenant()`. From async code, call it in a thread pool.
-- Step 4: authentication must supply `tenant_id`. The key lookup runs before a tenant is known, so add one narrow method in `app.db` that only calls the lookup function.
+- Step 5: get the tenant only from `app.auth.keys.authenticate()`. Refuse `paused` (403), enforce key scope and, for bot-bound keys, the bot.
 - Step 5: map `DatabaseError` and query errors to the API error format.
-- Step 4: create the lookup function owned by `key_lookup`. `migrator` needs permission to hand it over (bootstrap change), and `PUBLIC` execute must be revoked.
+- Phase 4: public keys (the lookup returns secret keys only).
 - Step 5: bump `bots.config_version` on every config change.
 
 ## Known issues
 - README links to `CHANGES-v2.md`, which was removed.
 
 ## Next task
-Step 4 of the Phase 1 plan: keys, lookup function, CLI.
+Step 5 of the Phase 1 plan: config endpoint, errors, logging.

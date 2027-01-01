@@ -47,14 +47,14 @@ def test_rejects_rewritten_history(migrator_url: str, copy: Path, change: str) -
 def test_failed_migration_leaves_nothing_behind(
     empty_db: str, migrator_url: str, copy: Path
 ) -> None:
-    (copy / "0003_broken.sql").write_text("CREATE TABLE half (id int); SELECT 1 / 0;")
+    (copy / "0004_broken.sql").write_text("CREATE TABLE half (id int); SELECT 1 / 0;")
 
     with pytest.raises(psycopg.errors.DivisionByZero):
         migrate(migrator_url, copy)
 
     with psycopg.connect(empty_db) as conn:
         assert conn.execute("SELECT to_regclass('half')").fetchone() == (None,)
-        assert conn.execute("SELECT max(version) FROM schema_migrations").fetchone() == (2,)
+        assert conn.execute("SELECT max(version) FROM schema_migrations").fetchone() == (3,)
 
 
 def test_refuses_any_other_role(empty_db: str) -> None:

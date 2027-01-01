@@ -11,6 +11,9 @@ dependencies = [
     "uvicorn",
 ]
 
+[project.scripts]
+opensite-admin = "app.cli:main"
+
 [dependency-groups]
 dev = [
  "httpx2>=2.18.4",

@@ -17,6 +17,9 @@ BEGIN
         );
     END LOOP;
 
+    -- Lets migrator hand the lookup function to key_lookup. It inherits none of its rights.
+    GRANT key_lookup TO migrator WITH INHERIT FALSE, SET TRUE;
+
     EXECUTE format('ALTER DATABASE %I OWNER TO migrator', current_database());
     EXECUTE format('REVOKE ALL ON DATABASE %I FROM PUBLIC', current_database());
     EXECUTE format('GRANT CONNECT ON DATABASE %I TO app, operator', current_database());
