@@ -15,6 +15,8 @@ from psycopg.pq import TransactionStatus
 from psycopg_pool import ConnectionPool, PoolTimeout
 
 TenantConnection = psycopg.Connection
+# Lost or unreachable server, for the API to answer 503 without importing psycopg.
+DatabaseUnavailable = psycopg.OperationalError
 
 
 class DatabaseError(RuntimeError):

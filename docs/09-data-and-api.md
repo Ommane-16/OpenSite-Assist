@@ -66,3 +66,36 @@ Outcomes: `ok`, `partial`, `not_found`, `stopped_by_check`, `error`. Errors are 
 - `POST /sources` takes `{"type":"sitemap"|"url","url":"..."}` or a multipart file; returns `202 {"source_id","job_id"}`.
 - The stream may end with `event: error`. The widget reads it with `fetch` (`EventSource` cannot POST); the API sends CORS headers only for the bot's allowed origins.
 - `GET /health` needs no authentication and reveals no tenant data.
+
+### `GET` and `PATCH /v1/config`
+- Auth: `Authorization: Bearer sk_...` with `admin` scope.
+- Bot: optional `?bot_id=`. It may be omitted for a bot-bound key or a tenant with one bot; otherwise 400. A bot the key cannot use, including one that does not exist, gives 403 `bot_not_allowed`.
+- Both return the fields below. `PATCH` takes any subset of the editable ones and rejects other fields. `config_version` rises by one only when a value changes.
+
+| Field | Editable | Values |
+| --- | --- | --- |
+| `bot_id`, `config_version` | no | |
+| `mode` | yes | `strict`, `hybrid` |
+| `partial_behaviour` | yes | `caveat`, `refuse` |
+| `fallback_text` | yes | 1 to 1,000 characters |
+| `contact_text` | yes | up to 500 characters, or `null` |
+| `general_knowledge` | not until ADR-008 is accepted | off |
+| `theme` | yes | object, see below |
+
+`theme` properties are all optional. `PATCH` replaces the whole object, `{}` restores widget defaults, and unknown properties or `null` are rejected.
+
+| Property | Values |
+| --- | --- |
+| `primary_color` | `#RRGGBB`, stored in lower case |
+| `position` | `bottom-right`, `bottom-left` |
+| `title` | 1 to 60 characters, one line |
+| `greeting` | 0 to 300 characters |
+
+Text is trimmed, `CRLF` becomes `LF`, and other control characters are rejected. `title` and `greeting` are plain text: clients must render them as text, never as HTML.
+
+`thresholds` is internal and not exposed.
+
+### Errors and request IDs
+- Body: `{"error":{"code","message","retry_after"}}`.
+- 400 `invalid_request`, 401 `unauthorized`, 403 `tenant_paused`, `insufficient_scope` or `bot_not_allowed`, 404 `not_found`, 405 `method_not_allowed`, 500 `internal_error`, 503 `unavailable`.
+- `X-Request-ID` is kept if it is 1 to 64 letters, digits or hyphens, otherwise replaced. Every response carries it.

@@ -1,20 +1,21 @@
 """Application entry point: `uvicorn app.main:create_app --factory`."""
 
-import logging
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.api import health
+from app.api import config, health
+from app.api.errors import register_error_handlers
+from app.api.middleware import RequestMiddleware
 from app.config import Settings, load_settings
 from app.db import Database
+from app.logs import configure_logging
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or load_settings()
-    logging.basicConfig(format="%(asctime)s %(levelname)s %(name)s %(message)s")
-    logging.getLogger("app").setLevel(settings.log_level)
+    configure_logging(settings.log_level)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
@@ -33,5 +34,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             database.close()
 
     app = FastAPI(title="OpenSite Assist", lifespan=lifespan)
+    app.add_middleware(RequestMiddleware)
+    register_error_handlers(app)
     app.include_router(health.router)
+    app.include_router(config.router)
     return app

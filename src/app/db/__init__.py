@@ -1,3 +1,3 @@
-from app.db.database import Database, DatabaseError, TenantConnection
+from app.db.database import Database, DatabaseError, DatabaseUnavailable, TenantConnection
 
-__all__ = ["Database", "DatabaseError", "TenantConnection"]
+__all__ = ["Database", "DatabaseError", "DatabaseUnavailable", "TenantConnection"]

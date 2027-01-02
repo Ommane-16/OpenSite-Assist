@@ -2,7 +2,7 @@
 
 Multi-tenant, embeddable chatbot with two modes: **Strict Site** (tenant content only) and **Hybrid / Universal** (tenant content plus a shared knowledge base).
 
-**Status: Phase 1a, steps 1 to 4 of 6 done (service skeleton, database isolation, tenant context, API keys and operator CLI).**
+**Status: Phase 1a, steps 1 to 5 of 6 done (service skeleton, database isolation, tenant context, API keys, operator CLI, config API).**
 
 | Document | Contents |
 | --- | --- |
@@ -75,6 +75,15 @@ uv run opensite-admin key revoke <key-id>
 A key is shown once. To rotate, create a new one, switch to it, then revoke the old one.
 
 Upgrading an existing database: run `setup/bootstrap.sql` again before migrating.
+
+## Config API
+With `APP_DATABASE_URL` set and the server running:
+
+```sh
+curl -H "Authorization: Bearer $KEY" http://127.0.0.1:8000/v1/config
+```
+
+Fields, errors and request IDs are described in [data and API](docs/09-data-and-api.md). Logs are JSON lines on stderr.
 
 ## How we work
 - These files are the source of truth from now on; the earlier blueprint document is a snapshot.
