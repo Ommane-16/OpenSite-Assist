@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:17
+        image: pgvector/pgvector:0.8.7-pg17
         env:
           POSTGRES_HOST_AUTH_METHOD: trust # throwaway CI database
         ports: ["5432:5432"]
@@ -30,3 +30,28 @@ jobs:
       - run: uv run --locked ruff format --check .
       - run: uv run --locked pyright
       - run: uv run --locked pytest
+
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Create .env with throwaway passwords
+        run: |
+          for name in POSTGRES MIGRATOR APP OPERATOR; do
+            echo "${name}_PASSWORD=$(openssl rand -hex 24)" >> .env
+          done
+      - run: docker compose up -d --build
+      - run: curl -sf --retry 60 --retry-delay 2 --retry-all-errors http://127.0.0.1:8000/health
+      - name: Documented commands work end to end
+        run: |
+          admin() { docker compose run --rm -T admin "$@"; }
+          tenant=$(admin tenant create Smoke)
+          admin bot create --tenant "$tenant"
+          key=$(admin key create --tenant "$tenant" --scope admin | sed -n 's/^key: //p')
+          echo "::add-mask::$key"
+          curl -sf -X PATCH http://127.0.0.1:8000/v1/config \
+            -H "Authorization: Bearer $key" -H "Content-Type: application/json" \
+            -d '{"mode":"hybrid"}' | grep -q '"config_version":2'
+          ! docker compose logs api | grep -qF "$key"
+      - if: failure()
+        run: docker compose logs

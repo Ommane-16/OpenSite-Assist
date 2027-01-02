@@ -1,0 +1,82 @@
+# Local and single-VM run. Copy .env.example to .env and fill it in first.
+name: opensite
+
+x-app: &app
+  build: .
+  image: opensite-assist
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.7-pg17
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env}
+      POSTGRES_DB: opensite
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # TCP, so the temporary server used during first-time setup does not count.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "opensite"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  setup:
+    image: pgvector/pgvector:0.8.7-pg17
+    command: ["psql", "-f", "/setup/compose.sql"]
+    environment:
+      PGHOST: postgres
+      PGUSER: postgres
+      PGDATABASE: opensite
+      PGPASSWORD: ${POSTGRES_PASSWORD:?set it in .env}
+      MIGRATOR_PASSWORD: ${MIGRATOR_PASSWORD:?set it in .env}
+      APP_PASSWORD: ${APP_PASSWORD:?set it in .env}
+      OPERATOR_PASSWORD: ${OPERATOR_PASSWORD:?set it in .env}
+    volumes:
+      - ./setup:/setup:ro
+    depends_on:
+      postgres: {condition: service_healthy}
+
+  migrate:
+    <<: *app
+    command: ["python", "-m", "app.db.migrate"]
+    environment:
+      APP_MIGRATION_DATABASE_URL: host=postgres dbname=opensite user=migrator
+      PGPASSWORD: ${MIGRATOR_PASSWORD:?set it in .env}
+    depends_on:
+      setup: {condition: service_completed_successfully}
+
+  api:
+    <<: *app
+    environment:
+      APP_ENV: production
+      APP_LOG_LEVEL: ${APP_LOG_LEVEL:-INFO}
+      APP_DATABASE_URL: host=postgres dbname=opensite user=app
+      PGPASSWORD: ${APP_PASSWORD:?set it in .env}
+    ports:
+      - "127.0.0.1:8000:8000" # no TLS yet: do not publish on a public address
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    restart: unless-stopped
+
+  # Operator CLI, only on demand: docker compose run --rm admin tenant list
+  admin:
+    <<: *app
+    profiles: [tools]
+    entrypoint: ["opensite-admin"]
+    environment:
+      APP_OPERATOR_DATABASE_URL: host=postgres dbname=opensite user=operator
+      PGPASSWORD: ${OPERATOR_PASSWORD:?set it in .env}
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+
+volumes:
+  pgdata:

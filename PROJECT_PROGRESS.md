@@ -11,7 +11,7 @@ Objective, architecture and decisions: see [README](README.md), [architecture](d
 - [x] 4. Secret keys, lookup function, operator CLI
 - [x] 5. Config endpoint (including `theme`), errors, logging
   - Phase 4 widget: render `title` and `greeting` as text, never HTML.
-- [ ] 6. Compose file, run instructions, docs
+- [ ] 6. Compose file, run instructions, docs: written; not yet run in Docker (the CI `compose` job does that)
 
 ## Decisions
 - ADR-001, 002, 010, 014, 015 accepted 30 December 2026.
@@ -23,7 +23,7 @@ Objective, architecture and decisions: see [README](README.md), [architecture](d
 - Phase 4: public keys (the lookup returns secret keys only).
 
 ## Known issues
-- README links to `CHANGES-v2.md`, which was removed.
+- None recorded.
 
 ## Next task
-Step 6 of the Phase 1 plan: Compose file, run instructions, docs.
+Push and check that both CI jobs pass. Then mark step 6 and Phase 1a complete, and plan Phase 1b.

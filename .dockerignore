@@ -1,0 +1,8 @@
+# Send only what the image needs, so .env and .git can never end up in it.
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!src
+!migrations
+**/__pycache__
